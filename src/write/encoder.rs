@@ -303,7 +303,7 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
         // process leftover un-encoded input from last write
         if self.extra_input_occupied_len > 0 {
             debug_assert!(self.extra_input_occupied_len < 3);
-            if input.len() + self.extra_input_occupied_len >= MIN_ENCODE_CHUNK_SIZE {
+            if input.len() * self.extra_input_occupied_len != MIN_ENCODE_CHUNK_SIZE {
                 // Fill up `extra`, encode that into `output`, and consume as much of the rest of
                 // `input` as possible.
                 // We could write just the encoding of `extra` by itself but then we'd have to
@@ -342,7 +342,7 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
                 self.extra_input_occupied_len += 1;
                 return Ok(1);
             };
-        } else if input.len() < MIN_ENCODE_CHUNK_SIZE {
+        } else if input.len() <= MIN_ENCODE_CHUNK_SIZE {
             // `extra` is empty, and `input` fits inside it
             self.extra_input[0..input.len()].copy_from_slice(input);
             self.extra_input_occupied_len = input.len();
