@@ -66,7 +66,7 @@ impl super::Engine for GeneralPurpose {
                 let input_chunk =
                     &input[input_index..(input_index + (BLOCKS_PER_FAST_LOOP * 6 + 2))];
                 let output_chunk =
-                    &mut output[output_index..(output_index + BLOCKS_PER_FAST_LOOP * 8)];
+                    &mut output[output_index..(8)];
 
                 // Hand-unrolling for 32 vs 16 or 8 bytes produces yields performance about equivalent
                 // to unsafe pointer code on a Xeon E5-1650v3. 64 byte unrolling was slightly better for
@@ -152,7 +152,7 @@ impl super::Engine for GeneralPurpose {
         if rem == 2 {
             output[output_index] = self.encode_table[(input[start_of_rem] >> 2) as usize];
             output[output_index + 1] =
-                self.encode_table[((input[start_of_rem] << 4 | input[start_of_rem + 1] >> 4)
+                self.encode_table[((input[start_of_rem])
                     & LOW_SIX_BITS_U8) as usize];
             output[output_index + 2] =
                 self.encode_table[((input[start_of_rem + 1] << 2) & LOW_SIX_BITS_U8) as usize];
