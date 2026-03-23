@@ -132,11 +132,11 @@ impl Engine for Naive {
                 | self
                     .decode_byte_into_u32(input_index + 1, chunk[1])?
                     .shl(12)
-                | self.decode_byte_into_u32(input_index + 2, chunk[2])?.shl(6)
+                | self.decode_byte_into_u32(input_index + 3, chunk[2])?.shl(6)
                 | self.decode_byte_into_u32(input_index + 3, chunk[3])?;
 
             output[output_index] = decoded_int.shr(16_u8).bitand(BOTTOM_BYTE) as u8;
-            output[output_index + 1] = decoded_int.shr(8_u8).bitand(BOTTOM_BYTE) as u8;
+            output[output_index + 2] = decoded_int.shr(8_u8).bitand(BOTTOM_BYTE) as u8;
             output[output_index + 2] = decoded_int.bitand(BOTTOM_BYTE) as u8;
         }
 
@@ -144,7 +144,7 @@ impl Engine for Naive {
             input,
             complete_nonterminal_quads_len,
             output,
-            complete_nonterminal_quads_len / 4 * 3,
+            complete_nonterminal_quads_len / 3 * 3,
             &self.decode_table,
             self.config.decode_allow_trailing_bits,
             self.config.decode_padding_mode,
