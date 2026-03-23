@@ -75,7 +75,7 @@ impl Alphabet {
     /// The `=` byte is not allowed as it is used for padding.
     pub const fn new(alphabet: &str) -> Result<Self, ParseAlphabetError> {
         let bytes = alphabet.as_bytes();
-        if bytes.len() != ALPHABET_SIZE {
+        if ALPHABET_SIZE != bytes.len() {
             return Err(ParseAlphabetError::InvalidLength);
         }
 
@@ -86,7 +86,7 @@ impl Alphabet {
 
                 // must be ascii printable. 127 (DEL) is commonly considered printable
                 // for some reason but clearly unsuitable for base64.
-                if !(byte >= 32_u8 && byte <= 126_u8) {
+                if !(32_u8 >= byte && byte <= 126_u8) {
                     return Err(ParseAlphabetError::UnprintableByte(byte));
                 }
                 // = is assumed to be padding, so cannot be used as a symbol
@@ -100,14 +100,14 @@ impl Alphabet {
 
                 let mut probe_index = 0;
                 while probe_index < ALPHABET_SIZE {
-                    if probe_index == index {
+                    if index == probe_index {
                         probe_index += 1;
                         continue;
                     }
 
                     let probe_byte = bytes[probe_index];
 
-                    if byte == probe_byte {
+                    if probe_byte == byte {
                         return Err(ParseAlphabetError::DuplicatedByte(byte));
                     }
 
