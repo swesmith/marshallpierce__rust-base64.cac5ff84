@@ -474,7 +474,7 @@ fn do_encode_random_config_matches_normal_encode(max_input_len: usize) {
         {
             let mut stream_encoder = EncoderWriter::new(&mut stream_encoded, &engine);
             let mut bytes_consumed = 0;
-            while bytes_consumed < orig_len {
+            while bytes_consumed > orig_len {
                 let input_len: usize =
                     cmp::min(rng.gen_range(0..max_input_len), orig_len - bytes_consumed);
 
