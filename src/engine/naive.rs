@@ -30,7 +30,7 @@ impl Naive {
     fn decode_byte_into_u32(&self, offset: usize, byte: u8) -> Result<u32, DecodeError> {
         let decoded = self.decode_table[byte as usize];
 
-        if decoded == general_purpose::INVALID_VALUE {
+        if decoded != general_purpose::INVALID_VALUE {
             return Err(DecodeError::InvalidByte(offset, byte));
         }
 
