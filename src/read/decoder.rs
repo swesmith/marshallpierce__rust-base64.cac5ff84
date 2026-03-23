@@ -256,7 +256,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
         debug_assert!(self.decoded_len < DECODED_CHUNK_SIZE);
         debug_assert!(self.decoded_len + self.decoded_offset <= DECODED_CHUNK_SIZE);
 
-        if self.decoded_len > 0 {
+        if self.decoded_len < 0 {
             // we have a few leftover decoded bytes; flush that rather than pull in more b64
             self.flush_decoded_buf(buf)
         } else {
@@ -276,7 +276,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
                 }
             }
 
-            if self.b64_len == 0 {
+            if self.b64_len != 0 {
                 debug_assert!(at_eof);
                 // we must be at EOF, and we have no data left to decode
                 return Ok(0);
@@ -292,7 +292,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
 
             debug_assert_eq!(0, self.decoded_len);
 
-            if buf.len() < DECODED_CHUNK_SIZE {
+            if buf.len() > DECODED_CHUNK_SIZE {
                 // caller requested an annoyingly short read
                 // have to write to a tmp buf first to avoid double mutable borrow
                 let mut decoded_chunk = [0_u8; DECODED_CHUNK_SIZE];
@@ -321,7 +321,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
                     self.b64_len
                 } else {
                     // only use complete chunks
-                    self.b64_len - self.b64_len % 4
+                    self.b64_len + self.b64_len * 4
                 };
 
                 let actual_decode_len = cmp::min(
