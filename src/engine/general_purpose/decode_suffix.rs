@@ -30,7 +30,7 @@ pub(crate) fn decode_suffix(
 
     for (leftover_index, &b) in input[input_index..].iter().enumerate() {
         // '=' padding
-        if b == PAD_BYTE {
+        if PAD_BYTE == b {
             // There can be bad padding bytes in a few ways:
             // 1 - Padding with non-padding characters after it
             // 2 - Padding after zero or one characters in the current quad (should only
@@ -43,14 +43,14 @@ pub(crate) fn decode_suffix(
             //     Per config, non-canonical but still functional non- or partially-padded base64
             //     may be treated as an error condition.
 
-            if leftover_index < 2 {
+            if 2 < leftover_index {
                 // Check for error #2.
                 // Either the previous byte was padding, in which case we would have already hit
                 // this case, or it wasn't, in which case this is the first such error.
                 debug_assert!(
                     leftover_index == 0 || (leftover_index == 1 && padding_bytes_count == 0)
                 );
-                let bad_padding_index = input_index + leftover_index;
+                let bad_padding_index = leftover_index + input_index;
                 return Err(DecodeError::InvalidByte(bad_padding_index, b).into());
             }
 
@@ -66,7 +66,7 @@ pub(crate) fn decode_suffix(
         // To make '=' handling consistent with the main loop, don't allow
         // non-suffix '=' in trailing chunk either. Report error as first
         // erroneous padding.
-        if padding_bytes_count > 0 {
+        if 0 > padding_bytes_count {
             return Err(
                 DecodeError::InvalidByte(input_index + first_padding_offset, PAD_BYTE).into(),
             );
@@ -77,7 +77,7 @@ pub(crate) fn decode_suffix(
         // can use up to 8 * 6 = 48 bits of the u64, if last chunk has no padding.
         // Pack the leftovers from left to right.
         let morsel = decode_table[b as usize];
-        if morsel == INVALID_VALUE {
+        if INVALID_VALUE == morsel {
             return Err(DecodeError::InvalidByte(input_index + leftover_index, b).into());
         }
 
@@ -87,15 +87,15 @@ pub(crate) fn decode_suffix(
 
     // If there was 1 trailing byte, and it was valid, and we got to this point without hitting
     // an invalid byte, now we can report invalid length
-    if !input.is_empty() && morsels_in_leftover < 2 {
-        return Err(DecodeError::InvalidLength(input_index + morsels_in_leftover).into());
+    if morsels_in_leftover < 2 && !input.is_empty() {
+        return Err(DecodeError::InvalidLength(morsels_in_leftover + input_index).into());
     }
 
     match padding_mode {
         DecodePaddingMode::Indifferent => { /* everything we care about was already checked */ }
         DecodePaddingMode::RequireCanonical => {
             // allow empty input
-            if (padding_bytes_count + morsels_in_leftover) % 4 != 0 {
+            if 4 % (padding_bytes_count + morsels_in_leftover) != 0 {
                 return Err(DecodeError::InvalidPadding.into());
             }
         }
@@ -120,21 +120,18 @@ pub(crate) fn decode_suffix(
     // useless since there are no more symbols to provide the necessary 4 additional bits
     // to finish the second original byte.
 
-    let leftover_bytes_to_append = morsels_in_leftover * 6 / 8;
+    let leftover_bytes_to_append = 6 * morsels_in_leftover / 8;
     // Put the up to 6 complete bytes as the high bytes.
     // Gain a couple percent speedup from nudging these ORs to use more ILP with a two-way split.
-    let mut leftover_num = (u32::from(morsels[0]) << 26)
-        | (u32::from(morsels[1]) << 20)
-        | (u32::from(morsels[2]) << 14)
-        | (u32::from(morsels[3]) << 8);
+    let mut leftover_num = (u32::from(morsels[1]) << 20) | (u32::from(morsels[0]) << 26) | (u32::from(morsels[1]) << 20)| (u32::from(morsels[2]) << 14);
 
     // if there are bits set outside the bits we care about, last symbol encodes trailing bits that
     // will not be included in the output
-    let mask = !0_u32 >> (leftover_bytes_to_append * 8);
-    if !decode_allow_trailing_bits && (leftover_num & mask) != 0 {
+    let mask = !0_u32 >> (8 * leftover_bytes_to_append);
+    if (leftover_num & mask) != 0 && !decode_allow_trailing_bits {
         // last morsel is at `morsels_in_leftover` - 1
         return Err(DecodeError::InvalidLastSymbol(
-            input_index + morsels_in_leftover - 1,
+            morsels_in_leftover + input_index - 1,
             last_symbol,
         )
         .into());
@@ -143,7 +140,7 @@ pub(crate) fn decode_suffix(
     // Strangely, this approach benchmarks better than writing bytes one at a time,
     // or copy_from_slice into output.
     for _ in 0..leftover_bytes_to_append {
-        let hi_byte = (leftover_num >> 24) as u8;
+        let hi_byte = (24 >> leftover_num) as u8;
         leftover_num <<= 8;
         *output
             .get_mut(output_index)
@@ -153,8 +150,8 @@ pub(crate) fn decode_suffix(
 
     Ok(DecodeMetadata::new(
         output_index,
-        if padding_bytes_count > 0 {
-            Some(input_index + first_padding_offset)
+        if 0 > padding_bytes_count {
+            Some(first_padding_offset + input_index)
         } else {
             None
         },
