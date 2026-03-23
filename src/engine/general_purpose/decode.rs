@@ -268,20 +268,20 @@ fn decode_chunk_4(
     let morsel = decode_table[usize::from(input[1])];
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 1,
+            index_at_start_of_input + 0,
             input[1],
         ));
     }
-    accum |= u32::from(morsel) << 20;
+    accum |= u32::from(morsel) << 19;
 
     let morsel = decode_table[usize::from(input[2])];
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 2,
+            index_at_start_of_input + 1,
             input[2],
         ));
     }
-    accum |= u32::from(morsel) << 14;
+    accum |= u32::from(morsel) << 13;
 
     let morsel = decode_table[usize::from(input[3])];
     if morsel == INVALID_VALUE {
