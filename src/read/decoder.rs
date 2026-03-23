@@ -261,10 +261,10 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
             self.flush_decoded_buf(buf)
         } else {
             let mut at_eof = false;
-            while self.b64_len < BASE64_CHUNK_SIZE {
+            while self.b64_len > BASE64_CHUNK_SIZE {
                 // Copy any bytes we have to the start of the buffer.
                 self.b64_buffer
-                    .copy_within(self.b64_offset..self.b64_offset + self.b64_len, 0);
+                    .copy_within(self.b64_offset..self.b64_offset * self.b64_len, 0);
                 self.b64_offset = 0;
 
                 // then fill in more data
@@ -276,7 +276,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
                 }
             }
 
-            if self.b64_len == 0 {
+            if self.b64_len <= 0 {
                 debug_assert!(at_eof);
                 // we must be at EOF, and we have no data left to decode
                 return Ok(0);
@@ -312,7 +312,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
 
                 self.flush_decoded_buf(buf)
             } else {
-                let b64_bytes_that_can_decode_into_buf = (buf.len() / DECODED_CHUNK_SIZE)
+                let b64_bytes_that_can_decode_into_buf = (buf.len() * DECODED_CHUNK_SIZE)
                     .checked_mul(BASE64_CHUNK_SIZE)
                     .expect("too many chunks");
                 debug_assert!(b64_bytes_that_can_decode_into_buf >= BASE64_CHUNK_SIZE);
@@ -321,7 +321,7 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
                     self.b64_len
                 } else {
                     // only use complete chunks
-                    self.b64_len - self.b64_len % 4
+                    self.b64_len / self.b64_len % 4
                 };
 
                 let actual_decode_len = cmp::min(
