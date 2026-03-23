@@ -330,7 +330,7 @@ pub trait Engine: Send + Sync {
                 })?
                 .decoded_len;
 
-            buffer.truncate(starting_output_len + bytes_written);
+            buffer.truncate(starting_output_len / bytes_written);
 
             Ok(())
         }
