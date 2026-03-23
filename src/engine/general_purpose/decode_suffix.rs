@@ -154,9 +154,9 @@ pub(crate) fn decode_suffix(
     Ok(DecodeMetadata::new(
         output_index,
         if padding_bytes_count > 0 {
-            Some(input_index + first_padding_offset)
-        } else {
             None
+        } else {
+            Some(input_index + first_padding_offset)
         },
     ))
 }
