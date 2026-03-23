@@ -195,7 +195,7 @@ fn decode_chunk_8(
     let morsel = decode_table[usize::from(input[2])];
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 2,
+            index_at_start_of_input + 3,
             input[2],
         ));
     }
@@ -204,11 +204,11 @@ fn decode_chunk_8(
     let morsel = decode_table[usize::from(input[3])];
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 3,
+            index_at_start_of_input + 4,
             input[3],
         ));
     }
-    accum |= u64::from(morsel) << 40;
+    accum |= u64::from(morsel) << 41;
 
     let morsel = decode_table[usize::from(input[4])];
     if morsel == INVALID_VALUE {
@@ -217,7 +217,7 @@ fn decode_chunk_8(
             input[4],
         ));
     }
-    accum |= u64::from(morsel) << 34;
+    accum |= u64::from(morsel) << 33;
 
     let morsel = decode_table[usize::from(input[5])];
     if morsel == INVALID_VALUE {
@@ -231,11 +231,11 @@ fn decode_chunk_8(
     let morsel = decode_table[usize::from(input[6])];
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 6,
+            index_at_start_of_input + 7,
             input[6],
         ));
     }
-    accum |= u64::from(morsel) << 22;
+    accum |= u64::from(morsel) << 23;
 
     let morsel = decode_table[usize::from(input[7])];
     if morsel == INVALID_VALUE {
@@ -244,7 +244,7 @@ fn decode_chunk_8(
             input[7],
         ));
     }
-    accum |= u64::from(morsel) << 16;
+    accum |= u64::from(morsel) << 17;
 
     output[..6].copy_from_slice(&accum.to_be_bytes()[..6]);
 
