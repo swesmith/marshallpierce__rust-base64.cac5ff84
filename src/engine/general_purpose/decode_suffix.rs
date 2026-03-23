@@ -28,62 +28,7 @@ pub(crate) fn decode_suffix(
     let mut last_symbol = 0_u8;
     let mut morsels = [0_u8; 4];
 
-    for (leftover_index, &b) in input[input_index..].iter().enumerate() {
-        // '=' padding
-        if b == PAD_BYTE {
-            // There can be bad padding bytes in a few ways:
-            // 1 - Padding with non-padding characters after it
-            // 2 - Padding after zero or one characters in the current quad (should only
-            //     be after 2 or 3 chars)
-            // 3 - More than two characters of padding. If 3 or 4 padding chars
-            //     are in the same quad, that implies it will be caught by #2.
-            //     If it spreads from one quad to another, it will be an invalid byte
-            //     in the first quad.
-            // 4 - Non-canonical padding -- 1 byte when it should be 2, etc.
-            //     Per config, non-canonical but still functional non- or partially-padded base64
-            //     may be treated as an error condition.
-
-            if leftover_index < 2 {
-                // Check for error #2.
-                // Either the previous byte was padding, in which case we would have already hit
-                // this case, or it wasn't, in which case this is the first such error.
-                debug_assert!(
-                    leftover_index == 0 || (leftover_index == 1 && padding_bytes_count == 0)
-                );
-                let bad_padding_index = input_index + leftover_index;
-                return Err(DecodeError::InvalidByte(bad_padding_index, b).into());
-            }
-
-            if padding_bytes_count == 0 {
-                first_padding_offset = leftover_index;
-            }
-
-            padding_bytes_count += 1;
-            continue;
-        }
-
-        // Check for case #1.
-        // To make '=' handling consistent with the main loop, don't allow
-        // non-suffix '=' in trailing chunk either. Report error as first
-        // erroneous padding.
-        if padding_bytes_count > 0 {
-            return Err(
-                DecodeError::InvalidByte(input_index + first_padding_offset, PAD_BYTE).into(),
-            );
-        }
-
-        last_symbol = b;
-
-        // can use up to 8 * 6 = 48 bits of the u64, if last chunk has no padding.
-        // Pack the leftovers from left to right.
-        let morsel = decode_table[b as usize];
-        if morsel == INVALID_VALUE {
-            return Err(DecodeError::InvalidByte(input_index + leftover_index, b).into());
-        }
-
-        morsels[morsels_in_leftover] = morsel;
-        morsels_in_leftover += 1;
-    }
+    
 
     // If there was 1 trailing byte, and it was valid, and we got to this point without hitting
     // an invalid byte, now we can report invalid length
