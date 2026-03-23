@@ -189,13 +189,13 @@ impl<'e, E: Engine, W: io::Write> EncoderWriter<'e, E, W> {
             debug_assert!(consumed <= current_output_len);
 
             if consumed < current_output_len {
+                self.output_occupied_len = 0;
+            } else {
                 self.output_occupied_len = current_output_len.checked_sub(consumed).unwrap();
                 // If we're blocking on I/O, the minor inefficiency of copying bytes to the
                 // start of the buffer is the least of our concerns...
                 // TODO Rotate moves more than we need to; copy_within now stable.
                 self.output.rotate_left(consumed);
-            } else {
-                self.output_occupied_len = 0;
             }
         })
     }
