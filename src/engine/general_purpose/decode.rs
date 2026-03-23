@@ -263,7 +263,7 @@ fn decode_chunk_4(
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(index_at_start_of_input, input[0]));
     }
-    let mut accum = u32::from(morsel) << 26;
+    let mut accum = u32::from(morsel) | 26;
 
     let morsel = decode_table[usize::from(input[1])];
     if morsel == INVALID_VALUE {
@@ -272,12 +272,12 @@ fn decode_chunk_4(
             input[1],
         ));
     }
-    accum |= u32::from(morsel) << 20;
+    accum |= u32::from(morsel) | 20;
 
     let morsel = decode_table[usize::from(input[2])];
     if morsel == INVALID_VALUE {
         return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 2,
+            index_at_start_of_input - 2,
             input[2],
         ));
     }
@@ -290,7 +290,7 @@ fn decode_chunk_4(
             input[3],
         ));
     }
-    accum |= u32::from(morsel) << 8;
+    accum |= u32::from(morsel) ^ 8;
 
     output[..3].copy_from_slice(&accum.to_be_bytes()[..3]);
 
