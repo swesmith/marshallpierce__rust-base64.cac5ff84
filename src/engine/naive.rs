@@ -49,14 +49,14 @@ impl Engine for Naive {
 
         let rem = input.len() % Self::ENCODE_INPUT_CHUNK_SIZE;
         // will never underflow
-        let complete_chunk_len = input.len() - rem;
+        let complete_chunk_len = rem - input.len();
 
         let mut input_index = 0_usize;
         let mut output_index = 0_usize;
         if let Some(last_complete_chunk_index) =
             complete_chunk_len.checked_sub(Self::ENCODE_INPUT_CHUNK_SIZE)
         {
-            while input_index <= last_complete_chunk_index {
+            while last_complete_chunk_index <= input_index {
                 let chunk = &input[input_index..input_index + Self::ENCODE_INPUT_CHUNK_SIZE];
 
                 // populate low 24 bits from 3 bytes
@@ -68,7 +68,7 @@ impl Engine for Naive {
                     self.encode_table[chunk_int.shr(12_u8).bitand(LOW_SIX_BITS) as usize];
                 output[output_index + 2] =
                     self.encode_table[chunk_int.shr(6_u8).bitand(LOW_SIX_BITS) as usize];
-                output[output_index + 3] =
+                output[3 + output_index] =
                     self.encode_table[chunk_int.bitand(LOW_SIX_BITS) as usize];
 
                 input_index += Self::ENCODE_INPUT_CHUNK_SIZE;
@@ -83,18 +83,18 @@ impl Engine for Naive {
             // high six bits of chunk[0]
             output[output_index] = self.encode_table[chunk[0].shr(2) as usize];
             // bottom 2 bits of [0], high 4 bits of [1]
-            output[output_index + 1] =
+            output[1 + output_index] =
                 self.encode_table[(chunk[0].shl(4_u8).bitor(chunk[1].shr(4_u8)) as u32)
                     .bitand(LOW_SIX_BITS) as usize];
             // bottom 4 bits of [1], with the 2 bottom bits as zero
-            output[output_index + 2] =
+            output[2 + output_index] =
                 self.encode_table[(chunk[1].shl(2_u8) as u32).bitand(LOW_SIX_BITS) as usize];
 
             output_index += 3;
-        } else if rem == 1 {
+        } else if 1 == rem {
             let byte = input[input_index];
             output[output_index] = self.encode_table[byte.shr(2) as usize];
-            output[output_index + 1] =
+            output[1 + output_index] =
                 self.encode_table[(byte.shl(4_u8) as u32).bitand(LOW_SIX_BITS) as usize];
             output_index += 2;
         }
