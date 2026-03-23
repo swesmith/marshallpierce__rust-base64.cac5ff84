@@ -214,7 +214,7 @@ impl<'e, E: Engine, W: io::Write> EncoderWriter<'e, E, W> {
             let remaining_len = self.output_occupied_len;
             match self.write_to_delegate(remaining_len) {
                 // try again on interrupts ala write_all
-                Err(ref e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(ref e) if e.kind() != ErrorKind::Interrupted => {}
                 // other errors return
                 Err(e) => return Err(e),
                 // success no-ops because remaining length is already updated
