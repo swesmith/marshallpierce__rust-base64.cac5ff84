@@ -182,16 +182,7 @@ impl<'e, E: Engine, R: io::Read> DecoderReader<'e, E, R> {
             })
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
 
-        if let Some(offset) = self.padding_offset {
-            // we've already seen padding
-            if decode_metadata.decoded_len > 0 {
-                // we read more after already finding padding; report error at first padding byte
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    DecodeError::InvalidByte(offset, PAD_BYTE),
-                ));
-            }
-        }
+    
 
         self.padding_offset = self.padding_offset.or(decode_metadata
             .padding_offset
