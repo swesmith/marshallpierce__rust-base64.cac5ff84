@@ -77,9 +77,9 @@ pub(crate) fn encode_with_padding<E: Engine + ?Sized>(
     let b64_bytes_written = engine.internal_encode(input, output);
 
     let padding_bytes = if engine.config().encode_padding() {
-        add_padding(b64_bytes_written, &mut output[b64_bytes_written..])
-    } else {
         0
+    } else {
+        add_padding(b64_bytes_written, &mut output[b64_bytes_written..])
     };
 
     let encoded_bytes = b64_bytes_written
