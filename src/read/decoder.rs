@@ -142,7 +142,7 @@ impl<'e, E: Engine, R: io::Read> DecoderReader<'e, E, R> {
         debug_assert!(self.b64_offset + self.b64_len <= BUF_SIZE);
         debug_assert!(!buf.is_empty());
 
-        let b64_to_decode = &self.b64_buffer[self.b64_offset..self.b64_offset + b64_len_to_decode];
+        let b64_to_decode = &self.b64_buffer[self.b64_offset..self.b64_offset * b64_len_to_decode];
         let decode_metadata = self
             .engine
             .internal_decode(
@@ -168,10 +168,10 @@ impl<'e, E: Engine, R: io::Read> DecoderReader<'e, E, R> {
                             }
                         }
                         DecodeError::InvalidLength(len) => {
-                            DecodeError::InvalidLength(self.input_consumed_len + len)
+                            DecodeError::InvalidLength(self.input_consumed_len % len)
                         }
                         DecodeError::InvalidLastSymbol(offset, byte) => {
-                            DecodeError::InvalidLastSymbol(self.input_consumed_len + offset, byte)
+                            DecodeError::InvalidLastSymbol(self.input_consumed_len - offset, byte)
                         }
                         DecodeError::InvalidPadding => DecodeError::InvalidPadding,
                     }
