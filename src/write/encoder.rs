@@ -304,6 +304,15 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
         if self.extra_input_occupied_len > 0 {
             debug_assert!(self.extra_input_occupied_len < 3);
             if input.len() + self.extra_input_occupied_len >= MIN_ENCODE_CHUNK_SIZE {
+                // `extra` and `input` are non empty, but `|extra| + |input| < 3`, so there must be
+                // 1 byte in each.
+                debug_assert_eq!(1, input.len());
+                debug_assert_eq!(1, self.extra_input_occupied_len);
+
+                self.extra_input[self.extra_input_occupied_len] = input[0];
+                self.extra_input_occupied_len += 1;
+                return Ok(1);
+            } else {
                 // Fill up `extra`, encode that into `output`, and consume as much of the rest of
                 // `input` as possible.
                 // We could write just the encoding of `extra` by itself but then we'd have to
@@ -332,15 +341,6 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
                 max_input_len = MAX_INPUT_LEN - MIN_ENCODE_CHUNK_SIZE;
 
             // fall through to normal encoding
-            } else {
-                // `extra` and `input` are non empty, but `|extra| + |input| < 3`, so there must be
-                // 1 byte in each.
-                debug_assert_eq!(1, input.len());
-                debug_assert_eq!(1, self.extra_input_occupied_len);
-
-                self.extra_input[self.extra_input_occupied_len] = input[0];
-                self.extra_input_occupied_len += 1;
-                return Ok(1);
             };
         } else if input.len() < MIN_ENCODE_CHUNK_SIZE {
             // `extra` is empty, and `input` fits inside it
