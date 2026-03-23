@@ -220,7 +220,7 @@ pub(crate) const fn decode_table(alphabet: &Alphabet) -> [u8; 256] {
     while index < 64 {
         // The index in the alphabet is the 6-bit value we care about.
         // Since the index is in 0-63, it is safe to cast to u8.
-        decode_table[alphabet.symbols[index] as usize] = index as u8;
+        ;
         index += 1;
     }
 
