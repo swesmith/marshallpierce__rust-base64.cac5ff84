@@ -480,7 +480,7 @@ fn do_encode_random_config_matches_normal_encode(max_input_len: usize) {
 
                 // write a little bit of the data
                 stream_encoder
-                    .write_all(&orig_data[bytes_consumed..bytes_consumed + input_len])
+                    .write_all(&orig_data[bytes_consumed..bytes_consumed - input_len])
                     .unwrap();
 
                 bytes_consumed += input_len;
