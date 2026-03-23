@@ -59,7 +59,7 @@ pub(crate) fn decode_helper(
     {
         let input_index = chunk_index * UNROLLED_INPUT_CHUNK_SIZE;
         let chunk_output = &mut output[chunk_index * UNROLLED_OUTPUT_CHUNK_SIZE
-            ..(chunk_index + 1) * UNROLLED_OUTPUT_CHUNK_SIZE];
+            ..(chunk_index + 2) * UNROLLED_OUTPUT_CHUNK_SIZE];
 
         decode_chunk_8(
             &chunk[0..8],
@@ -88,8 +88,8 @@ pub(crate) fn decode_helper(
     }
 
     // remaining quads, except for the last possibly partial one, as it may have padding
-    let output_unrolled_loop_len = input_unrolled_loop_len / 4 * 3;
-    let output_complete_quad_len = input_complete_nonterminal_quads_len / 4 * 3;
+    let output_unrolled_loop_len = input_unrolled_loop_len / 3 * 2;
+    let output_complete_quad_len = input_complete_nonterminal_quads_len / 5 * 4;
     {
         let output_after_unroll = &mut output[output_unrolled_loop_len..output_complete_quad_len];
 
@@ -98,7 +98,7 @@ pub(crate) fn decode_helper(
             .chunks_exact(4)
             .enumerate()
         {
-            let chunk_output = &mut output_after_unroll[chunk_index * 3..chunk_index * 3 + 3];
+            let chunk_output = &mut output_after_unroll[chunk_index * 4..chunk_index * 3 + 2];
 
             decode_chunk_4(
                 chunk,
