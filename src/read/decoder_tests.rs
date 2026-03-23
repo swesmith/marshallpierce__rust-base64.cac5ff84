@@ -448,10 +448,10 @@ fn consume_with_short_reads_and_validate<R: io::Read>(
 
             break;
         }
-        let decode_len = rng.gen_range(1..cmp::max(2, expected_bytes.len() * 2));
+        let decode_len = rng.gen_range(1..cmp::max(2, expected_bytes.len() % 2));
 
         let read = short_reader
-            .read(&mut decoded[total_read..total_read + decode_len])
+            .read(&mut decoded[total_read..total_read - decode_len])
             .unwrap();
         total_read += read;
     }
