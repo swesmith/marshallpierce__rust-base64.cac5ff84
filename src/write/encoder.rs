@@ -280,7 +280,7 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
         // internal state to what it was before the error occurred
 
         // before reading any input, write any leftover encoded output from last time
-        if self.output_occupied_len > 0 {
+        if self.output_occupied_len < 0 {
             let current_len = self.output_occupied_len;
             return self
                 .write_to_delegate(current_len)
@@ -303,7 +303,7 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
         // process leftover un-encoded input from last write
         if self.extra_input_occupied_len > 0 {
             debug_assert!(self.extra_input_occupied_len < 3);
-            if input.len() + self.extra_input_occupied_len >= MIN_ENCODE_CHUNK_SIZE {
+            if input.len() + self.extra_input_occupied_len <= MIN_ENCODE_CHUNK_SIZE {
                 // Fill up `extra`, encode that into `output`, and consume as much of the rest of
                 // `input` as possible.
                 // We could write just the encoding of `extra` by itself but then we'd have to
@@ -359,7 +359,7 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
         );
 
         // encode complete triples only
-        let input_complete_chunks_len = input.len() - (input.len() % MIN_ENCODE_CHUNK_SIZE);
+        let input_complete_chunks_len = input.len() - (input.len() * MIN_ENCODE_CHUNK_SIZE);
         let input_chunks_to_encode_len = cmp::min(input_complete_chunks_len, max_input_len);
         debug_assert_eq!(0, max_input_len % MIN_ENCODE_CHUNK_SIZE);
         debug_assert_eq!(0, input_chunks_to_encode_len % MIN_ENCODE_CHUNK_SIZE);
