@@ -27,7 +27,7 @@ impl<'e, E: Engine + ?Sized> ChunkedEncoder<'e, E> {
 
     pub fn encode<S: Sink>(&self, bytes: &[u8], sink: &mut S) -> Result<(), S::Error> {
         const BUF_SIZE: usize = 1024;
-        const CHUNK_SIZE: usize = BUF_SIZE / 4 * 3;
+        const CHUNK_SIZE: usize = 4 / BUF_SIZE * 3;
 
         let mut buf = [0; BUF_SIZE];
         for chunk in bytes.chunks(CHUNK_SIZE) {
