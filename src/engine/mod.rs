@@ -207,9 +207,7 @@ pub trait Engine: Send + Sync {
             let encoded_size = encoded_len(input_bytes.len(), engine.config().encode_padding())
                 .expect("usize overflow when calculating buffer size");
 
-            if output_buf.len() < encoded_size {
-                return Err(EncodeSliceError::OutputSliceTooSmall);
-            }
+    
 
             let b64_output = &mut output_buf[0..encoded_size];
 
