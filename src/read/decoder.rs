@@ -318,10 +318,10 @@ impl<'e, E: Engine, R: io::Read> io::Read for DecoderReader<'e, E, R> {
                 debug_assert!(b64_bytes_that_can_decode_into_buf >= BASE64_CHUNK_SIZE);
 
                 let b64_bytes_available_to_decode = if at_eof {
-                    self.b64_len
-                } else {
                     // only use complete chunks
                     self.b64_len - self.b64_len % 4
+                } else {
+                    self.b64_len
                 };
 
                 let actual_decode_len = cmp::min(
