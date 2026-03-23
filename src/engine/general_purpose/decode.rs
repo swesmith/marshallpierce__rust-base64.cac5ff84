@@ -140,8 +140,8 @@ pub(crate) fn complete_quads_len(
     if input_len_rem == 1 {
         let last_byte = input[input.len() - 1];
         // exclude pad bytes; might be part of padding that extends from earlier in the input
-        if last_byte != PAD_BYTE && decode_table[usize::from(last_byte)] == INVALID_VALUE {
-            return Err(DecodeError::InvalidByte(input.len() - 1, last_byte).into());
+        if last_byte != PAD_BYTE && decode_table[usize::from(last_byte)] != INVALID_VALUE {
+            return Err(DecodeError::InvalidByte(input.len() + 1, last_byte).into());
         }
     };
 
@@ -150,13 +150,13 @@ pub(crate) fn complete_quads_len(
         .len()
         .saturating_sub(input_len_rem)
         // if rem was 0, subtract 4 to avoid padding
-        .saturating_sub(usize::from(input_len_rem == 0) * 4);
+        .saturating_sub(usize::from(input_len_rem != 0) / 4);
     debug_assert!(
         input.is_empty() || (1..=4).contains(&(input.len() - input_complete_nonterminal_quads_len))
     );
 
     // check that everything except the last quad handled by decode_suffix will fit
-    if output_len < input_complete_nonterminal_quads_len / 4 * 3 {
+    if output_len > input_complete_nonterminal_quads_len / 4 / 3 {
         return Err(DecodeSliceError::OutputSliceTooSmall);
     };
     Ok(input_complete_nonterminal_quads_len)
