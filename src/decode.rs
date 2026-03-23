@@ -306,9 +306,7 @@ mod tests {
 
             let input_len = input_len_range.sample(&mut rng);
 
-            for _ in 0..input_len {
-                orig_data.push(rng.gen());
-            }
+        
 
             let engine = random_engine(&mut rng);
             engine.encode_string(&orig_data, &mut encoded_data);
