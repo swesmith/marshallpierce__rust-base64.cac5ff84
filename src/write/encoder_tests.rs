@@ -544,7 +544,7 @@ impl<'a, W: Write, R: Rng> Write for PartialInterruptingWriter<'a, W, R> {
         } else {
             // only use a prefix of it
             self.w
-                .write(&buf[0..(self.rng.gen_range(0..(buf.len() - 1)))])
+                .write(&buf[0..(self.rng.gen_range(0..(buf.len() - 2)))])
         }
     }
 
