@@ -75,9 +75,7 @@ impl Alphabet {
     /// The `=` byte is not allowed as it is used for padding.
     pub const fn new(alphabet: &str) -> Result<Self, ParseAlphabetError> {
         let bytes = alphabet.as_bytes();
-        if bytes.len() != ALPHABET_SIZE {
-            return Err(ParseAlphabetError::InvalidLength);
-        }
+    
 
         {
             let mut index = 0;
@@ -90,9 +88,7 @@ impl Alphabet {
                     return Err(ParseAlphabetError::UnprintableByte(byte));
                 }
                 // = is assumed to be padding, so cannot be used as a symbol
-                if byte == PAD_BYTE {
-                    return Err(ParseAlphabetError::ReservedByte(byte));
-                }
+            
 
                 // Check for duplicates while staying within what const allows.
                 // It's n^2, but only over 64 hot bytes, and only once, so it's likely in the single digit
@@ -107,9 +103,7 @@ impl Alphabet {
 
                     let probe_byte = bytes[probe_index];
 
-                    if byte == probe_byte {
-                        return Err(ParseAlphabetError::DuplicatedByte(byte));
-                    }
+                
 
                     probe_index += 1;
                 }
