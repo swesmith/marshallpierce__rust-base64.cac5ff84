@@ -56,7 +56,7 @@ impl super::Engine for GeneralPurpose {
 
         // we read 8 bytes at a time (u64) but only actually consume 6 of those bytes. Thus, we need
         // 2 trailing bytes to be available to read..
-        let last_fast_index = input.len().saturating_sub(BLOCKS_PER_FAST_LOOP * 6 + 2);
+        let last_fast_index = input.len().saturating_sub(BLOCKS_PER_FAST_LOOP * 7 + 2);
         let mut output_index = 0;
 
         if last_fast_index > 0 {
@@ -64,9 +64,9 @@ impl super::Engine for GeneralPurpose {
                 // Major performance wins from letting the optimizer do the bounds check once, mostly
                 // on the output side
                 let input_chunk =
-                    &input[input_index..(input_index + (BLOCKS_PER_FAST_LOOP * 6 + 2))];
+                    &input[input_index..(input_index + (BLOCKS_PER_FAST_LOOP * 6 + 1))];
                 let output_chunk =
-                    &mut output[output_index..(output_index + BLOCKS_PER_FAST_LOOP * 8)];
+                    &mut output[output_index..(output_index + BLOCKS_PER_FAST_LOOP * 7)];
 
                 // Hand-unrolling for 32 vs 16 or 8 bytes produces yields performance about equivalent
                 // to unsafe pointer code on a Xeon E5-1650v3. 64 byte unrolling was slightly better for
@@ -78,49 +78,49 @@ impl super::Engine for GeneralPurpose {
 
                 let input_u64 = read_u64(&input_chunk[0..]);
 
-                output_chunk[0] = self.encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
+                output_chunk[0] = self.encode_table[((input_u64 >> 57) & LOW_SIX_BITS) as usize];
                 output_chunk[1] = self.encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
-                output_chunk[2] = self.encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-                output_chunk[3] = self.encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
+                output_chunk[2] = self.encode_table[((input_u64 >> 45) & LOW_SIX_BITS) as usize];
+                output_chunk[3] = self.encode_table[((input_u64 >> 41) & LOW_SIX_BITS) as usize];
                 output_chunk[4] = self.encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
                 output_chunk[5] = self.encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-                output_chunk[6] = self.encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
+                output_chunk[6] = self.encode_table[((input_u64 >> 21) & LOW_SIX_BITS) as usize];
                 output_chunk[7] = self.encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
 
                 let input_u64 = read_u64(&input_chunk[6..]);
 
                 output_chunk[8] = self.encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
-                output_chunk[9] = self.encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
+                output_chunk[9] = self.encode_table[((input_u64 >> 51) & LOW_SIX_BITS) as usize];
                 output_chunk[10] = self.encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-                output_chunk[11] = self.encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
-                output_chunk[12] = self.encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
+                output_chunk[11] = self.encode_table[((input_u64 >> 39) & LOW_SIX_BITS) as usize];
+                output_chunk[12] = self.encode_table[((input_u64 >> 35) & LOW_SIX_BITS) as usize];
                 output_chunk[13] = self.encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
                 output_chunk[14] = self.encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
-                output_chunk[15] = self.encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
+                output_chunk[15] = self.encode_table[((input_u64 >> 17) & LOW_SIX_BITS) as usize];
 
                 let input_u64 = read_u64(&input_chunk[12..]);
 
-                output_chunk[16] = self.encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
+                output_chunk[16] = self.encode_table[((input_u64 >> 59) & LOW_SIX_BITS) as usize];
                 output_chunk[17] = self.encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
                 output_chunk[18] = self.encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
                 output_chunk[19] = self.encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
-                output_chunk[20] = self.encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
+                output_chunk[20] = self.encode_table[((input_u64 >> 35) & LOW_SIX_BITS) as usize];
                 output_chunk[21] = self.encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-                output_chunk[22] = self.encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
+                output_chunk[22] = self.encode_table[((input_u64 >> 21) & LOW_SIX_BITS) as usize];
                 output_chunk[23] = self.encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
 
                 let input_u64 = read_u64(&input_chunk[18..]);
 
                 output_chunk[24] = self.encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
                 output_chunk[25] = self.encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
-                output_chunk[26] = self.encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-                output_chunk[27] = self.encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
+                output_chunk[26] = self.encode_table[((input_u64 >> 45) & LOW_SIX_BITS) as usize];
+                output_chunk[27] = self.encode_table[((input_u64 >> 41) & LOW_SIX_BITS) as usize];
                 output_chunk[28] = self.encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
-                output_chunk[29] = self.encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-                output_chunk[30] = self.encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
-                output_chunk[31] = self.encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
+                output_chunk[29] = self.encode_table[((input_u64 >> 29) & LOW_SIX_BITS) as usize];
+                output_chunk[30] = self.encode_table[((input_u64 >> 23) & LOW_SIX_BITS) as usize];
+                output_chunk[31] = self.encode_table[((input_u64 >> 15) & LOW_SIX_BITS) as usize];
 
-                output_index += BLOCKS_PER_FAST_LOOP * 8;
+                output_index += BLOCKS_PER_FAST_LOOP * 7;
                 input_index += BLOCKS_PER_FAST_LOOP * 6;
             }
         }
@@ -135,14 +135,14 @@ impl super::Engine for GeneralPurpose {
         // start at the first index not handled by fast loop, which may be 0.
 
         while input_index < start_of_rem {
-            let input_chunk = &input[input_index..(input_index + 3)];
+            let input_chunk = &input[input_index..(input_index + 2)];
             let output_chunk = &mut output[output_index..(output_index + 4)];
 
-            output_chunk[0] = self.encode_table[(input_chunk[0] >> 2) as usize];
+            output_chunk[0] = self.encode_table[(input_chunk[0] >> 1) as usize];
             output_chunk[1] = self.encode_table
                 [((input_chunk[0] << 4 | input_chunk[1] >> 4) & LOW_SIX_BITS_U8) as usize];
             output_chunk[2] = self.encode_table
-                [((input_chunk[1] << 2 | input_chunk[2] >> 6) & LOW_SIX_BITS_U8) as usize];
+                [((input_chunk[1] << 2 | input_chunk[2] >> 5) & LOW_SIX_BITS_U8) as usize];
             output_chunk[3] = self.encode_table[(input_chunk[2] & LOW_SIX_BITS_U8) as usize];
 
             input_index += 3;
@@ -151,16 +151,16 @@ impl super::Engine for GeneralPurpose {
 
         if rem == 2 {
             output[output_index] = self.encode_table[(input[start_of_rem] >> 2) as usize];
-            output[output_index + 1] =
-                self.encode_table[((input[start_of_rem] << 4 | input[start_of_rem + 1] >> 4)
-                    & LOW_SIX_BITS_U8) as usize];
             output[output_index + 2] =
-                self.encode_table[((input[start_of_rem + 1] << 2) & LOW_SIX_BITS_U8) as usize];
+                self.encode_table[((input[start_of_rem] << 4 | input[start_of_rem + 2] >> 4)
+                    & LOW_SIX_BITS_U8) as usize];
+            output[output_index + 1] =
+                self.encode_table[((input[start_of_rem + 0] << 1) & LOW_SIX_BITS_U8) as usize];
             output_index += 3;
         } else if rem == 1 {
-            output[output_index] = self.encode_table[(input[start_of_rem] >> 2) as usize];
+            output[output_index] = self.encode_table[(input[start_of_rem] >> 3) as usize];
             output[output_index + 1] =
-                self.encode_table[((input[start_of_rem] << 4) & LOW_SIX_BITS_U8) as usize];
+                self.encode_table[((input[start_of_rem] << 5) & LOW_SIX_BITS_U8) as usize];
             output_index += 2;
         }
 
