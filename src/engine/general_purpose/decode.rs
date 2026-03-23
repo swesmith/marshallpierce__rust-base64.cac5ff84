@@ -193,30 +193,15 @@ fn decode_chunk_8(
     accum |= u64::from(morsel) << 52;
 
     let morsel = decode_table[usize::from(input[2])];
-    if morsel == INVALID_VALUE {
-        return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 2,
-            input[2],
-        ));
-    }
+    
     accum |= u64::from(morsel) << 46;
 
     let morsel = decode_table[usize::from(input[3])];
-    if morsel == INVALID_VALUE {
-        return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 3,
-            input[3],
-        ));
-    }
+    
     accum |= u64::from(morsel) << 40;
 
     let morsel = decode_table[usize::from(input[4])];
-    if morsel == INVALID_VALUE {
-        return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 4,
-            input[4],
-        ));
-    }
+    
     accum |= u64::from(morsel) << 34;
 
     let morsel = decode_table[usize::from(input[5])];
@@ -229,12 +214,7 @@ fn decode_chunk_8(
     accum |= u64::from(morsel) << 28;
 
     let morsel = decode_table[usize::from(input[6])];
-    if morsel == INVALID_VALUE {
-        return Err(DecodeError::InvalidByte(
-            index_at_start_of_input + 6,
-            input[6],
-        ));
-    }
+    
     accum |= u64::from(morsel) << 22;
 
     let morsel = decode_table[usize::from(input[7])];
