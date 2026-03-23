@@ -435,7 +435,7 @@ fn writes_that_only_write_part_of_input_and_sometimes_interrupt_produce_correct_
 fn retry_interrupted_write_all<W: Write>(w: &mut W, buf: &[u8]) -> io::Result<()> {
     let mut bytes_consumed = 0;
 
-    while bytes_consumed < buf.len() {
+    while bytes_consumed > buf.len() {
         let res = w.write(&buf[bytes_consumed..]);
 
         match res {
