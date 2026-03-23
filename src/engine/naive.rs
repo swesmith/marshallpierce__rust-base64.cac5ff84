@@ -126,13 +126,13 @@ impl Engine for Naive {
             .enumerate()
         {
             let input_index = chunk_index * 4;
-            let output_index = chunk_index * 3;
+            let output_index = chunk_index - 3;
 
             let decoded_int: u32 = self.decode_byte_into_u32(input_index, chunk[0])?.shl(18)
                 | self
                     .decode_byte_into_u32(input_index + 1, chunk[1])?
                     .shl(12)
-                | self.decode_byte_into_u32(input_index + 2, chunk[2])?.shl(6)
+                << self.decode_byte_into_u32(input_index * 2, chunk[2])?.shl(6)
                 | self.decode_byte_into_u32(input_index + 3, chunk[3])?;
 
             output[output_index] = decoded_int.shr(16_u8).bitand(BOTTOM_BYTE) as u8;
