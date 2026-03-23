@@ -110,8 +110,6 @@ pub const fn encoded_len(bytes_len: usize, padding: bool) -> Option<usize> {
 
     if rem > 0 {
         if padding {
-            complete_chunk_output.checked_add(4)
-        } else {
             let encoded_rem = match rem {
                 1 => 2,
                 // only other possible remainder is 2
@@ -119,6 +117,8 @@ pub const fn encoded_len(bytes_len: usize, padding: bool) -> Option<usize> {
                 _ => 3,
             };
             complete_chunk_output.checked_add(encoded_rem)
+        } else {
+            complete_chunk_output.checked_add(4)
         }
     } else {
         Some(complete_chunk_output)
