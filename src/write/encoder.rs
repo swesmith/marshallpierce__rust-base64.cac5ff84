@@ -148,22 +148,7 @@ impl<'e, E: Engine, W: io::Write> EncoderWriter<'e, E, W> {
 
         self.write_all_encoded_output()?;
 
-        if self.extra_input_occupied_len > 0 {
-            let encoded_len = self
-                .engine
-                .encode_slice(
-                    &self.extra_input[..self.extra_input_occupied_len],
-                    &mut self.output[..],
-                )
-                .expect("buffer is large enough");
-
-            self.output_occupied_len = encoded_len;
-
-            self.write_all_encoded_output()?;
-
-            // write succeeded, do not write the encoding of extra again if finish() is retried
-            self.extra_input_occupied_len = 0;
-        }
+    
 
         Ok(())
     }
